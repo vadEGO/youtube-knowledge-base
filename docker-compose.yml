@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  telegram-bot:
+    build: .
+    container_name: youtube-kb-bot
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+      - ./knowledge_base:/app/knowledge_base
+      - ./config:/app/config
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - DATABASE_PATH=/app/data/knowledge_base.db
+    env_file:
+      - .env
+    networks:
+      - kb-network
+
+networks:
+  kb-network:
+    driver: bridge
