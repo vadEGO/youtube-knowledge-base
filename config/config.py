@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     # Telegram Bot (optional for testing)
     telegram_bot_token: Optional[str] = None
     
+    # Telegram Channel (optional - for posting notifications)
+    telegram_channel_id: Optional[str] = None  # Channel username (e.g., "@yourchannel") or ID (e.g., "-1001234567890")
+    
     # Database
     database_path: str = "./data/knowledge_base.db"
     

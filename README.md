@@ -48,7 +48,17 @@ A Telegram bot that processes YouTube videos, extracts transcripts, and builds a
 3. **Edit `.env` file** and add your Telegram bot token:
    ```
    TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
+   
+   # Optional: Telegram channel for notifications
+   TELEGRAM_CHANNEL_ID=@yourchannel
    ```
+   
+   **Setting up Telegram Channel (Optional):**
+   - Create a Telegram channel
+   - Add your bot as an administrator
+   - For public channels: use `@channelname`
+   - For private channels: use numeric ID (e.g., `-1001234567890`)
+   - Test with: `python3 scripts/test_telegram_channel.py`
 
 4. **Configure LLM Provider (Optional)**
    ```bash

@@ -10,6 +10,8 @@ from utils.youtube_handler import (
     get_transcript,
     save_transcript_to_file
 )
+from utils.telegram_channel import TelegramChannel
+from utils.summarizer import summarize_transcript
 from config.config import settings
 from datetime import datetime
 
@@ -135,7 +137,35 @@ async def handle_youtube_url(update: Update, context: ContextTypes.DEFAULT_TYPE)
         
         db.add(video_record)
         db.commit()
+        
+        # Generate summary if LLM is configured
+        summary = None
+        try:
+            summary = summarize_transcript(
+                transcript_data["text"],
+                metadata.get("video_title"),
+                metadata.get("channel_name")
+            )
+            if summary:
+                video_record.summary = summary
+                db.commit()
+        except Exception as e:
+            logger.warning(f"Could not generate summary: {e}")
+        
         db.close()
+        
+        # Post to Telegram channel if configured
+        channel = TelegramChannel()
+        if channel:
+            video_data = {
+                **metadata,
+                "transcript_length": len(transcript_data["text"]),
+                "summary": summary
+            }
+            try:
+                await channel.post_video_added(video_data)
+            except Exception as e:
+                logger.warning(f"Could not post to channel: {e}")
         
         # Success message
         success_message = f"""
@@ -148,6 +178,10 @@ async def handle_youtube_url(update: Update, context: ContextTypes.DEFAULT_TYPE)
 📝 Transcript length: {len(transcript_data['text'])} characters
 💾 Saved to: {file_path}
         """
+        if summary:
+            summary_preview = summary[:200] + "..." if len(summary) > 200 else summary
+            success_message += f"\n\n📊 Summary:\n{summary_preview}"
+        
         await processing_msg.edit_text(success_message)
         
     except Exception as e:
